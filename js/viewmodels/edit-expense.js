@@ -76,7 +76,8 @@ export class EditExpenseViewModel extends EditViewModel {
     const { id, digits, categoryId, jarId, date, note } = this.state;
     if (!this.canSave) return;
     this.finishAfter(async () => {
-      await this.#repository.saveExpense({ id, amount: Number(digits), categoryId, jarId, date, note: note.trim() });
+      const savedId = await this.#repository.saveExpense({ id, amount: Number(digits), categoryId, jarId, date, note: note.trim() });
+      return this.isNew ? { createdExpenseId: savedId } : undefined;
     });
   }
 

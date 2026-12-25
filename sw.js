@@ -1,5 +1,5 @@
 // Tệp sw.js được tạo bởi `node tools/build-sw.mjs`; chỉ sửa tools/sw.template.js.
-const CACHE = 'manager-money-2d75ff40a4a2';
+const CACHE = 'manager-money-53e44d23335f';
 const FILES = [
   "fonts/lexend.ttf",
   "icons/apple-touch-icon.png",
@@ -69,6 +69,7 @@ const FILES = [
   "./",
   "js/data/database.js",
   "js/data/repository.js",
+  "js/data/settings.js",
   "js/domain/backup.js",
   "js/domain/category.js",
   "js/domain/format.js",
@@ -77,6 +78,7 @@ const FILES = [
   "js/domain/stats.js",
   "js/main.js",
   "js/ui/app.js",
+  "js/ui/appearance-screen.js",
   "js/ui/backup-screen.js",
   "js/ui/categories-screen.js",
   "js/ui/charts.js",
@@ -86,10 +88,16 @@ const FILES = [
   "js/ui/edit-jar-screen.js",
   "js/ui/expenses-screen.js",
   "js/ui/install-hint.js",
+  "js/ui/intro.js",
   "js/ui/jars-screen.js",
+  "js/ui/look.js",
+  "js/ui/motion.js",
   "js/ui/pouch.js",
+  "js/ui/root.js",
+  "js/ui/settings-screen.js",
   "js/ui/stats-screen.js",
   "js/updates.js",
+  "js/version.js",
   "js/viewmodels/backup.js",
   "js/viewmodels/edit-category.js",
   "js/viewmodels/edit-expense.js",

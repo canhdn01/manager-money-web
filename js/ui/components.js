@@ -1,6 +1,7 @@
 import { html, useEffect, useLayoutEffect, useRef, useState } from '../../vendor/preact-htm.js';
 import { COLOR_NAMES } from '../domain/category.js';
 import { cleanDigits, formatMoney, groupDigits } from '../domain/format.js';
+import { useCountUp } from './motion.js';
 
 /** Vẽ lại khi trạng thái của `viewModel` đổi. */
 export function useViewModel(viewModel) {
@@ -14,13 +15,17 @@ const ICONS = {
   backspace: 'M20 6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-11l-5-5a1.5 1.5 0 0 1 0-2l5-5zM12 10l4 4m0-4l-4 4',
   calendar: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16',
   categories: 'M4 4h6v6h-6zM14 4h6v6h-6zM4 14h6v6h-6zM14 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  check: 'M5 12l5 5l10-10',
   close: 'M18 6l-12 12M6 6l12 12',
+  palette: 'M12 21a9 9 0 0 1 0-18c5 0 9 3.6 9 8c0 1-.5 2-1.300 2.800c-.8.8-2 1.200-3.200 1.200h-2.500a2 2 0 0 0-1 3.750a1.300 1.300 0 0 1-1 2.250M7.500 10.500v.01M12 7.500v.01M16.500 10.500v.01',
   delete: 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3',
   expenses: 'M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01',
   jars: 'M9 8l-2-4c1.7-1 3.3.5 5-.5c1.700 1 3.3-.5 5 .5l-2 4M8 8h8M9 8c-3.5 2-5 5-5 8c0 3 2 5 5 5h6c3 0 5-2 5-5c0-3-1.500-6-5-8M10 15a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  info: 'M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0M12 9h.01M11 12h1v4h1',
   next: 'M9 6l6 6l-6 6',
   previous: 'M15 6l-6 6l6 6',
   save: 'M12 15v-12M8 7l4-4l4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
+  settings: 'M10.325 4.317c.426-1.756 2.924-1.756 3.350 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.940 3.310.826 2.370 2.370a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.350a1.724 1.724 0 0 0-1.066 2.573c.940 1.543-.826 3.310-2.370 2.370a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.350 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.940-3.310-.826-2.370-2.370a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.350a1.724 1.724 0 0 0 1.066-2.573c-.940-1.543.826-3.310 2.370-2.370c1 .608 2.296.070 2.572-1.065zM9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0',
   stats: 'M10 3.2a9 9 0 1 0 10.8 10.8a1 1 0 0 0-1-1h-3.8a4.1 4.1 0 1 1-5-5v-4a.9.9 0 0 0-1-.8M15 3.5a9 9 0 0 1 5.5 5.5h-4.500a9 9 0 0 0-1-1z',
 };
 
@@ -75,9 +80,13 @@ export function FittingText({ text, class: className }) {
   return html`<div class=${`fitting ${className}`} ref=${ref}>${text}</div>`;
 }
 
+/** Số tiền chạy đến giá trị mới. */
+export const CountingMoney = ({ value, class: className }) => html`
+  <${FittingText} class=${`counting ${className}`} text=${formatMoney(useCountUp(value))} />`;
+
 /** Ghi chú là dòng chính nếu có, vì nó cho biết đã chi vào việc gì cụ thể hơn danh mục. */
-export const ExpenseRow = ({ expense, category, onClick }) => html`
-  <button class="pill-row" onClick=${onClick}>
+export const ExpenseRow = ({ expense, category, onClick, fresh }) => html`
+  <button class=${`pill-row ${fresh ? 'fresh' : ''}`} onClick=${onClick}>
     <${CategoryBadge} category=${category} />
     <span class="pill-text">
       <span class="label-large ellipsis">${expense.note || category.name}</span>

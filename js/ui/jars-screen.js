@@ -3,6 +3,7 @@ import { formatMoney, formatPercent, monthTitle, roundPercent } from '../domain/
 import { shareOf } from '../domain/jar.js';
 import { sumAmounts } from '../domain/stats.js';
 import { AmountField, Dialog, ErrorText, ExpenseRow, Icon, PeriodSwitcher, useViewModel } from './components.js';
+import { burstCoins, reducedMotion } from './motion.js';
 import { MoneyPouch } from './pouch.js';
 
 export function JarsScreen({ viewModel, open }) {
@@ -43,12 +44,27 @@ function IncomeCard({ summary, onEdit }) {
   const note = sharingNote(summary);
   return html`
     <section class="card income">
-      <${MoneyPouch} fraction=${spent / income} size=${176} label=${roundPercent(spent / income)} />
+      <button class="big-pouch" aria-label="Lắc túi tiền" onClick=${shakePouch}>
+        <${MoneyPouch} fraction=${spent / income} size=${176} label=${roundPercent(spent / income)} />
+      </button>
       <p class="title-large">Đã chi ${formatMoney(spent)}</p>
       <p class="body-medium secondary">trên thu nhập ${formatMoney(income)}</p>
       ${note && html`<p class="body-medium secondary">${note}</p>`}
       <button class="button tonal title-small" onClick=${onEdit}>Sửa thu nhập</button>
     </section>`;
+}
+
+function shakePouch({ currentTarget: button }) {
+  if (reducedMotion()) return;
+  button.firstElementChild.animate([
+    { transform: 'none' },
+    { transform: 'scale(1.12, .84)', offset: 0.16 },
+    { transform: 'scale(.9, 1.14) rotate(-7deg)', offset: 0.34 },
+    { transform: 'scale(1.05, .95) rotate(6deg)', offset: 0.54 },
+    { transform: 'rotate(-3deg)', offset: 0.76 },
+    { transform: 'none' },
+  ], { duration: 720, easing: 'ease-out' });
+  setTimeout(() => burstCoins(button.closest('.app-layer'), button), 150);
 }
 
 /** null khi đã chia đúng 100% thu nhập. */
