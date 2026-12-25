@@ -4,6 +4,7 @@ import { today } from '../domain/period.js';
 import {
   CategoryBadge, DeleteDialog, EditHeader, ErrorText, FittingText, Icon, useViewModel,
 } from './components.js';
+import { reducedMotion } from './motion.js';
 import { MoneyPouch } from './pouch.js';
 
 /** Ngày, số tiền và ghi chú ở trên, bàn phím ở dưới; chỉ lưới danh mục ở giữa mới cuộn. */
@@ -11,15 +12,24 @@ export function EditExpenseScreen({ viewModel, open }) {
   const state = useViewModel(viewModel);
   const [confirming, setConfirming] = useState(false);
   const [typingNote, setTypingNote] = useState(false);
+  const amountRef = useRef(null);
+  // Số tiền phồng nhẹ mỗi khi thêm hoặc bớt chữ số.
+  useEffect(() => {
+    if (state.digits && !reducedMotion()) {
+      amountRef.current.animate([{ transform: 'scale(1.09)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+    }
+  }, [state.digits]);
   return html`
     <${EditHeader} onClose=${() => viewModel.close()} deleteLabel="Xóa khoản chi"
       onDelete=${viewModel.isNew ? null : () => setConfirming(true)}>
       <${DatePill} date=${state.date} onDate=${(date) => viewModel.setDate(date)} />
     <//>
-    <${FittingText} class=${`amount ${state.digits ? '' : 'secondary'}`} text=${`${groupDigits(state.digits || '0')} ₫`} />
+    <div class="amount-box" ref=${amountRef}>
+      <${FittingText} class=${`amount ${state.digits ? '' : 'secondary'}`} text=${`${groupDigits(state.digits || '0')} ₫`} />
+    </div>
     <div class="chips suggestions">
       ${suggestAmounts(state.digits).map((amount) => html`
-        <button class="chip label-large" onClick=${() => viewModel.setAmount(amount)}>${groupDigits(String(amount))}</button>`)}
+        <button class="chip label-large" key=${amount} onClick=${() => viewModel.setAmount(amount)}>${groupDigits(String(amount))}</button>`)}
     </div>
     <input class="note" type="text" placeholder="Thêm ghi chú" aria-label="Ghi chú" value=${state.note}
       autocomplete="off" enterkeyhint="done"
@@ -55,7 +65,7 @@ function JarPicker({ viewModel }) {
       ${viewModel.jars.map((jar) => html`
         <button class="jar-chip label-large" key=${jar.id} aria-pressed=${jar.id === viewModel.state.jarId}
           onClick=${() => viewModel.setJar(jar.id)}>
-          <${MoneyPouch} fraction=${1} size=${26} label="" />${jar.name}
+          <${MoneyPouch} fraction=${1} size=${26} label="" still />${jar.name}
         </button>`)}
     </div>`;
 }
@@ -67,16 +77,16 @@ function CategoryGrid({ viewModel, onNew }) {
   useEffect(() => selectedRef.current?.scrollIntoView({ block: 'nearest' }), [categoryId]);
   return html`
     <div class="category-grid" role="radiogroup" aria-label="Danh mục">
-      ${viewModel.categories.map((category) => {
+      ${viewModel.categories.map((category, index) => {
         const selected = category.id === categoryId;
         return html`
-          <button class="category-cell label-small" key=${category.id} role="radio" aria-checked=${selected}
+          <button class="category-cell label-small" key=${category.id} role="radio" aria-checked=${selected} style=${{ '--n': index }}
             ref=${selected ? selectedRef : null} onClick=${() => viewModel.setCategory(category.id)}>
             <${CategoryBadge} category=${category} size=${48} />
             <span class="ellipsis">${category.name}</span>
           </button>`;
       })}
-      <button class="category-cell label-small new" key="new" onClick=${onNew}>
+      <button class="category-cell label-small new" key="new" style=${{ '--n': viewModel.categories.length }} onClick=${onNew}>
         <span class="badge"><${Icon} name="add" /></span>
         <span class="ellipsis">Thêm mục</span>
       </button>

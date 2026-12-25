@@ -16,7 +16,7 @@ function arcPath(start, sweep) {
 }
 
 /** `slices` là danh sách { name, color, share }; phần gộp có `color` là null. Trống thì vẽ vòng xám. */
-export function DonutChart({ slices, children }) {
+export function DonutChart({ slices, active, drawKey, children }) {
   let start = 0;
   const arcs = slices.map((slice) => {
     const sweep = slice.share * 360;
@@ -24,7 +24,7 @@ export function DonutChart({ slices, children }) {
     const gap = Math.min(GAP_DEGREES, sweep * 0.6);
     const path = arcPath(start + gap / 2, sweep - gap);
     start += sweep;
-    return { path, className: slice.color === null ? 'ring-rest' : `color-${slice.color}` };
+    return { path, className: `${slice.color === null ? 'ring-rest' : `color-${slice.color}`} ${active === slice.name ? 'active' : active ? 'faded' : ''}` };
   });
   const single = slices.length < 2;
   const label = `Tỉ lệ theo danh mục: ${slices.map((slice) => `${slice.name} ${roundPercent(slice.share)}`).join(', ')}`;
@@ -32,10 +32,14 @@ export function DonutChart({ slices, children }) {
     <div class="donut">
       <svg width=${DIAMETER} height=${DIAMETER} viewBox=${`0 0 ${DIAMETER} ${DIAMETER}`}
         role=${slices.length ? 'img' : null} aria-label=${slices.length ? label : null} aria-hidden=${!slices.length}>
-        ${single
+        <mask id="donut-sweep" maskUnits="userSpaceOnUse" x="-20" y="-20" width="276" height="276">
+          <circle key=${drawKey} class="sweep" cx=${DIAMETER / 2} cy=${DIAMETER / 2} r=${(DIAMETER - RING_WIDTH) / 2}
+            pathLength="1" fill="none" stroke="#fff" stroke-width="60" transform=${`rotate(-90 ${DIAMETER / 2} ${DIAMETER / 2})`} />
+        </mask>
+        <g mask="url(#donut-sweep)">${single
           ? html`<circle class=${`ring ${slices.length ? arcs[0].className : 'ring-empty'}`} cx=${DIAMETER / 2} cy=${DIAMETER / 2}
               r=${(DIAMETER - RING_WIDTH) / 2} stroke-width=${RING_WIDTH} />`
-          : arcs.map((arc) => html`<path class=${`ring ${arc.className}`} d=${arc.path} stroke-width=${RING_WIDTH} />`)}
+          : arcs.map((arc) => html`<path class=${`ring ${arc.className}`} d=${arc.path} stroke-width=${RING_WIDTH} />`)}</g>
       </svg>
       <div class="donut-center">${children}</div>
     </div>`;
@@ -58,7 +62,7 @@ export function BarChart({ bars, selected, onSelect }) {
             <button class=${`chart-bar ${selected === null || selected === index ? 'active' : ''}`}
               aria-label=${`${bar.description}: ${formatMoney(bar.value)}`} aria-pressed=${selected === index}
               onClick=${() => onSelect(index)}>
-              ${bar.value > 0 && html`<span style=${{ height: `${Math.max(1.5, (bar.value / ceiling) * 100)}%` }} />`}
+              ${bar.value > 0 && html`<span style=${{ height: `${Math.max(1.5, (bar.value / ceiling) * 100)}%`, '--n': index }} />`}
             </button>`)}
         </div>
       </div>

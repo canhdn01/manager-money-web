@@ -14,6 +14,8 @@ Rồi mở http://localhost:8000. Cần Node 22 trở lên để chạy kiểm t
 
 Sau khi sửa bất kỳ tệp nào, chạy `npm run build` để tạo lại `sw.js`. Nếu quên, iPhone sẽ tiếp tục dùng bản cũ. Khi có bản mới, ứng dụng hiện nút Cập nhật.
 
+Số phiên bản hiện trong tab Cài đặt nằm ở `js/version.js`.
+
 ## Cấu trúc
 
 Theo mô hình MVVM như bản Android:
@@ -21,7 +23,7 @@ Theo mô hình MVVM như bản Android:
 - `js/domain/`: cách tính thống kê, hũ, định dạng tiền và ngày, đọc tệp sao lưu
 - `js/data/`: cơ sở dữ liệu IndexedDB và Repository
 - `js/viewmodels/`: trạng thái của từng màn hình
-- `js/ui/`: các màn hình, biểu đồ và túi tiền đỏ
+- `js/ui/`: các màn hình, biểu đồ và túi tiền đỏ; màn mở đầu ở `intro.js`, hiệu ứng ở `motion.js`, đổi giao diện ở `look.js`
 - `tools/`: tạo `sw.js`, phần giúp ứng dụng chạy khi mất mạng
 
 ## Bản quyền

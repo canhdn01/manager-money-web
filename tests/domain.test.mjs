@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { takeIntro } from '../js/data/settings.js';
 import { createBackup, readBackup } from '../js/domain/backup.js';
 import { defaultCategories, iconNames, isNameTaken, leastUsedColor } from '../js/domain/category.js';
 import {
@@ -188,4 +189,14 @@ test('sw.js khớp với các tệp của ứng dụng', () => {
     buildServiceWorker(),
     'Hãy chạy: node tools/build-sw.mjs',
   );
+});
+
+test('màn mở đầu dài chỉ hiện lần đầu trong ngày', () => {
+  const values = new Map();
+  globalThis.localStorage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  assert.deepEqual(
+    ['2026-12-25', '2026-12-25', '2026-12-26'].map(takeIntro),
+    ['full', 'short', 'full'],
+  );
+  delete globalThis.localStorage;
 });
