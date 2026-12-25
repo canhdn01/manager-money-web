@@ -9,7 +9,7 @@ let look = 'blue';
 
 function apply() {
   root.classList.toggle('pink', look === 'pink');
-  // Màu thanh trạng thái của iPhone lấy từ các thẻ này.
+  // iPhone trước iOS 26 và Android lấy màu thanh trạng thái từ các thẻ này; bản mới hơn xem top-edge.js.
   document.querySelectorAll('meta[name=theme-color]').forEach((meta) => {
     meta.dataset.blue ??= meta.content;
     meta.content = look === 'pink' ? PINK_BAR : meta.dataset.blue;
@@ -35,9 +35,10 @@ export function setLook(next, event) {
   if (next === look) return;
   look = next;
   saveLook(next);
+  const tell = () => listeners.forEach((listener) => listener());
   const change = () => {
     apply();
-    listeners.forEach((listener) => listener());
+    tell();
     // Chờ Preact vẽ xong rồi trình duyệt mới chụp giao diện mới.
     return new Promise((resolve) => { setTimeout(resolve, 30); });
   };
@@ -49,7 +50,10 @@ export function setLook(next, event) {
   const x = event.clientX || box.left + box.width / 2;
   const y = event.clientY || box.top + box.height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.startViewTransition(change).ready.then(() => {
+  const transition = document.startViewTransition(change);
+  // Báo thêm lần nữa khi chuyển xong: iPhone không lấy màu thanh trạng thái giữa lúc đang chuyển.
+  transition.finished.then(tell).catch(() => {});
+  transition.ready.then(() => {
     root.animate(
       { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
       { duration: 620, easing: 'cubic-bezier(.45,0,.2,1)', pseudoElement: '::view-transition-new(root)' },

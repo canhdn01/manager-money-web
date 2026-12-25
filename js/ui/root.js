@@ -2,6 +2,7 @@ import { html, useCallback, useRef, useState } from '../../vendor/preact-htm.js'
 import { App } from './app.js';
 import { Intro } from './intro.js';
 import { PouchDefs } from './pouch.js';
+import { TopEdge } from './top-edge.js';
 
 const REVEAL_MS = 700;
 
@@ -17,6 +18,7 @@ export function Root({ repository, updates, intro }) {
   }, []);
   return html`
     <${PouchDefs} />
+    <${TopEdge} intro=${phase !== 'done'} />
     ${phase !== 'done' && html`<${Intro} key="intro" kind=${intro} onReveal=${reveal} />`}
     ${phase !== 'intro' && html`
       <div class=${`app-layer ${phase === 'reveal' ? 'revealing' : ''}`} key="app">
